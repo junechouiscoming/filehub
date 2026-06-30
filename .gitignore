@@ -1,0 +1,6 @@
+dist/
+/filehub
+*.test
+*.out
+.DS_Store
+.filehub-meta.json

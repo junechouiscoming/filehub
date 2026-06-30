@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FileHub 管理后台</title>
+  <link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+  <header>
+    <h1>FileHub 管理后台</h1>
+    <div class="header-actions">
+      <span>{{.Username}}</span>
+      <a class="button" href="/">文件列表</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav>
+      <a href="#users">用户</a>
+      <a href="#directories">目录</a>
+      <a href="#passwords">密码</a>
+      <a href="#roles">角色</a>
+      <a href="#permissions">权限</a>
+      <a href="#metadata">元数据</a>
+    </nav>
+    <main>
+      {{if .Message}}<div class="alert ok">{{.Message}}</div>{{end}}
+      {{if .Error}}<div class="alert err">{{.Error}}</div>{{end}}
+      {{if .ConfigLocked}}<div class="alert err">当前进程不是通过配置文件启动，配置项只能查看，不能保存。</div>{{end}}
+
+      <form action="/admin/config" method="post">
+        <section class="section" id="users">
+          <h2>用户管理</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="admin_user">管理员用户名</label>
+              <input id="admin_user" name="admin_user" type="text" value="{{.AdminUser}}" required>
+            </div>
+            <div class="field">
+              <label for="normal_user">普通用户用户名</label>
+              <input id="normal_user" name="normal_user" type="text" value="{{.NormalUser}}">
+            </div>
+            <div class="field">
+              <label>配置文件</label>
+              <input type="text" value="{{if .ConfigPath}}{{.ConfigPath}}{{else}}未启用{{end}}" disabled>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="passwords">
+          <h2>密码管理</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="admin_pass">管理员新密码</label>
+              <input id="admin_pass" name="admin_pass" type="password" autocomplete="new-password">
+              <div class="hint">留空表示不修改。</div>
+            </div>
+            <div class="field">
+              <label for="normal_pass">普通用户新密码</label>
+              <input id="normal_pass" name="normal_pass" type="password" autocomplete="new-password">
+              <div class="hint">留空表示不修改。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="directories">
+          <h2>目录配置</h2>
+          <div class="grid">
+            <div class="field">
+              <label>根目录</label>
+              <input type="text" value="{{.Root}}" disabled>
+            </div>
+            <div class="field">
+              <label for="max_upload">上传上限</label>
+              <input id="max_upload" name="max_upload" type="text" value="{{.MaxUpload}}" required>
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="anonymous_dirs">anonymous 目录列表</label>
+              <textarea id="anonymous_dirs" name="anonymous_dirs">{{.AnonymousDirs}}</textarea>
+              <div class="hint">访客身份固定为 anonymous；一行一个相对目录，支持 anonymous/apps 这类多级目录，也支持逗号分隔。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="permissions">
+          <h2>权限细分</h2>
+          <label><input type="checkbox" name="allow_mkdir" value="1" {{if .AllowMkdir}}checked{{end}}> 允许管理员在网页新建目录</label>
+          <div class="hint" style="margin-top:8px;">管理员仍拥有上传、删除、重命名、隐藏和类型修改权限；普通用户和访客保持只读。</div>
+          <div class="actions">
+            <button class="primary" type="submit" {{if .ConfigLocked}}disabled{{end}}>保存配置</button>
+          </div>
+        </section>
+      </form>
+
+      <section class="section" id="roles">
+        <h2>角色管理</h2>
+        <table class="matrix">
+          <thead><tr><th>角色</th><th>可浏览</th><th>预览/下载</th><th>上传/删除/重命名</th><th>隐藏/类型</th><th>范围</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill">管理员</span></td><td>全部</td><td>全部</td><td>允许</td><td>允许</td><td>根目录</td></tr>
+            <tr><td><span class="pill">普通用户</span></td><td>非隐藏、非点号文件</td><td>允许</td><td>禁止</td><td>禁止</td><td>根目录</td></tr>
+            <tr><td><span class="pill">anonymous</span></td><td>非隐藏、非点号文件</td><td>允许</td><td>禁止</td><td>禁止</td><td>anonymous 目录列表</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section" id="metadata">
+        <h2>元数据管理</h2>
+        <h3>隐藏文件/目录</h3>
+        <div class="meta-list">
+          {{range .Hidden}}
+          <div class="meta-row">
+            <div class="path" title="{{.}}">{{.}}</div>
+            <span class="pill">隐藏</span>
+            <form class="inline" action="/admin/meta" method="post"><input type="hidden" name="action" value="remove-hidden"><input type="hidden" name="p" value="{{.}}"><button type="submit">移除</button></form>
+          </div>
+          {{else}}<div class="hint">暂无隐藏项。</div>{{end}}
+        </div>
+        <div class="actions">
+          <form action="/admin/meta" method="post"><input type="hidden" name="action" value="clear-hidden"><button class="danger" type="submit">清空隐藏项</button></form>
+        </div>
+
+        <h3>文件类型覆盖</h3>
+        <div class="meta-list">
+          {{range .Types}}
+          <div class="meta-row">
+            <div class="path" title="{{.Path}}">{{.Path}}</div>
+            <span class="pill">{{.Label}}</span>
+            <form class="inline" action="/admin/meta" method="post"><input type="hidden" name="action" value="remove-type"><input type="hidden" name="p" value="{{.Path}}"><button type="submit">移除</button></form>
+          </div>
+          {{else}}<div class="hint">暂无类型覆盖。</div>{{end}}
+        </div>
+        <div class="actions">
+          <form action="/admin/meta" method="post"><input type="hidden" name="action" value="clear-types"><button class="danger" type="submit">清空类型覆盖</button></form>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "addr": ":8080",
+  "root": "/tmp/share",
+  "user": "admin",
+  "pass": "change-me",
+  "pass_file": "",
+  "normal_user": "user",
+  "normal_pass": "change-me-too",
+  "normal_pass_file": "",
+  "anonymous_dirs": ["anonymous/apps"],
+  "max_upload": "10G",
+  "allow_mkdir": true
+}

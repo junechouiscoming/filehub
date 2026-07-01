@@ -914,8 +914,8 @@ const currentListState = () => {
     Sort: url.searchParams.get('sort') || 'name',
     Dir: url.searchParams.get('dir') || 'asc',
     PageSize: Number(document.getElementById('page-size')?.value || 10),
-    Guest: {{if .Guest}}true{{else}}false{{end}}
-    ,Admin: {{if .Admin}}true{{else}}false{{end}}
+    Guest: document.body.dataset.guest === '1',
+    Admin: document.body.dataset.admin === '1'
   };
 };
 let pendingDirDownloadHref = '';

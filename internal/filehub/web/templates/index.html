@@ -7,7 +7,7 @@
   <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%232d7dd2" stroke-width="2"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>'>
   <link rel="stylesheet" href="/assets/index.css">
 </head>
-<body>
+<body data-guest="{{if .Guest}}1{{else}}0{{end}}" data-admin="{{if .Admin}}1{{else}}0{{end}}">
   <header>
     <div class="topbar">
       <h1 class="brand">
